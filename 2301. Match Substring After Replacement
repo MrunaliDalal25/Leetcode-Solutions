@@ -1,0 +1,50 @@
+
+class Solution {
+    public boolean matchReplacement(String s, String sub, char[][] mappings) {
+
+        boolean[][] reachable = new boolean[128][128];
+
+        // Every character can match itself (zero replacements).
+        for (int i = 0; i < 128; i++) {
+            reachable[i][i] = true;
+        }
+
+        // Build directed graph.
+        for (char[] mapping : mappings) {
+            reachable[mapping[0]][mapping[1]] = true;
+        }
+
+        // Transitive closure using Floyd-Warshall.
+        for (int k = 0; k < 128; k++) {
+            for (int i = 0; i < 128; i++) {
+                for (int j = 0; j < 128; j++) {
+                    reachable[i][j] |=
+                        reachable[i][k] && reachable[k][j];
+                }
+            }
+        }
+
+        // Check every possible substring.
+        for (int i = 0; i <= s.length() - sub.length(); i++) {
+
+            boolean match = true;
+
+            for (int j = 0; j < sub.length(); j++) {
+
+                char a = sub.charAt(j);
+                char b = s.charAt(i + j);
+
+                if (!reachable[a][b]) {
+                    match = false;
+                    break;
+                }
+            }
+
+            if (match) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}
