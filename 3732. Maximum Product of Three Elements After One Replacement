@@ -1,0 +1,33 @@
+
+class Solution {
+    public long maxProduct(int[] nums) {
+
+        long max = Long.MIN_VALUE;
+        long secondMax = Long.MIN_VALUE;
+
+        long min = Long.MAX_VALUE;
+        long secondMin = Long.MAX_VALUE;
+
+        for (int num : nums) {
+
+            if (num > max) {
+                secondMax = max;
+                max = num;
+            } else if (num > secondMax) {
+                secondMax = num;
+            }
+
+            if (num < min) {
+                secondMin = min;
+                min = num;
+            } else if (num < secondMin) {
+                secondMin = num;
+            }
+        }
+
+        long maxPair = Math.max(max * secondMax, min * secondMin);
+        long minPair = Math.min(max * min, Math.min(max * secondMin, min * secondMax));
+
+        return Math.max(maxPair, -minPair) * 100000;
+    }
+}
