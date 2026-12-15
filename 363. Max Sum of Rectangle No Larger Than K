@@ -1,0 +1,70 @@
+
+import java.util.*;
+
+class Solution {
+    public int maxSumSubmatrix(int[][] matrix, int k) {
+
+        int m = matrix.length;
+        int n = matrix[0].length;
+
+        // Keep the smaller dimension as rows
+        if (m > n) {
+            int[][] transposed = new int[n][m];
+
+            for (int i = 0; i < m; i++) {
+                for (int j = 0; j < n; j++) {
+                    transposed[j][i] = matrix[i][j];
+                }
+            }
+
+            matrix = transposed;
+
+            m = matrix.length;
+            n = matrix[0].length;
+        }
+
+        int answer = Integer.MIN_VALUE;
+
+        // Fix top and bottom row boundaries
+        for (int top = 0; top < m; top++) {
+
+            int[] sums = new int[n];
+
+            for (int bottom = top; bottom < m; bottom++) {
+
+                // Compress rows into a 1D array
+                for (int col = 0; col < n; col++) {
+                    sums[col] += matrix[bottom][col];
+                }
+
+                // Maximum subarray sum <= k
+                TreeSet<Integer> set = new TreeSet<>();
+                set.add(0);
+
+                int prefixSum = 0;
+
+                for (int sum : sums) {
+
+                    prefixSum += sum;
+
+                    Integer previous = set.ceiling(prefixSum - k);
+
+                    if (previous != null) {
+                        answer = Math.max(
+                            answer,
+                            prefixSum - previous
+                        );
+                    }
+
+                    set.add(prefixSum);
+                }
+
+                if (answer == k) {
+                    return k;
+                }
+            }
+        }
+
+        return answer;
+    }
+}
