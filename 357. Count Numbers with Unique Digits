@@ -1,0 +1,24 @@
+
+class Solution {
+    public int countNumbersWithUniqueDigits(int n) {
+
+        if (n == 0) {
+            return 1;
+        }
+
+        int count = 10;
+        int uniqueNumbers = 9;
+        int availableDigits = 9;
+
+        for (int i = 2; i <= n; i++) {
+
+            uniqueNumbers *= availableDigits;
+
+            count += uniqueNumbers;
+
+            availableDigits--;
+        }
+
+        return count;
+    }
+}
