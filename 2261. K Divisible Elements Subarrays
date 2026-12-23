@@ -1,0 +1,47 @@
+
+import java.util.*;
+
+class Solution {
+
+    class TrieNode {
+        Map<Integer, TrieNode> children = new HashMap<>();
+    }
+
+    public int countDistinct(int[] nums, int k, int p) {
+
+        int n = nums.length;
+        int result = 0;
+
+        TrieNode root = new TrieNode();
+
+        for (int i = 0; i < n; i++) {
+
+            TrieNode current = root;
+            int count = 0;
+
+            for (int j = i; j < n; j++) {
+
+                if (nums[j] % p == 0) {
+                    count++;
+                }
+
+                if (count > k) {
+                    break;
+                }
+
+                int num = nums[j];
+
+                if (!current.children.containsKey(num)) {
+
+                    current.children.put(num, new TrieNode());
+
+                    result++;
+                }
+
+                current = current.children.get(num);
+            }
+        }
+
+        return result;
+    }
+}
