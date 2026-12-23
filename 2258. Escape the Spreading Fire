@@ -1,0 +1,162 @@
+
+class Solution {
+
+    int m, n;
+    int[][] dirs = {
+        {1, 0}, {-1, 0}, {0, 1}, {0, -1}
+    };
+
+    public int maximumMinutes(int[][] grid) {
+
+        m = grid.length;
+        n = grid[0].length;
+
+        int[][] fireTime = new int[m][n];
+
+        // Step 1: Calculate fire arrival times
+        Queue<int[]> queue = new LinkedList<>();
+
+        for (int i = 0; i < m; i++) {
+            Arrays.fill(fireTime[i], Integer.MAX_VALUE);
+
+            for (int j = 0; j < n; j++) {
+                if (grid[i][j] == 1) {
+                    queue.offer(new int[]{i, j});
+                    fireTime[i][j] = 0;
+                }
+            }
+        }
+
+        int time = 0;
+
+        while (!queue.isEmpty()) {
+
+            int size = queue.size();
+
+            while (size-- > 0) {
+
+                int[] curr = queue.poll();
+
+                for (int[] d : dirs) {
+
+                    int r = curr[0] + d[0];
+                    int c = curr[1] + d[1];
+
+                    if (r < 0 || c < 0 ||
+                        r >= m || c >= n) {
+                        continue;
+                    }
+
+                    if (grid[r][c] == 2 ||
+                        fireTime[r][c] != Integer.MAX_VALUE) {
+                        continue;
+                    }
+
+                    fireTime[r][c] = time + 1;
+                    queue.offer(new int[]{r, c});
+                }
+            }
+
+            time++;
+        }
+
+        // Step 2: Binary Search
+        int low = 0;
+        int high = 1_000_000_000;
+        int answer = -1;
+
+        while (low <= high) {
+
+            int mid = low + (high - low) / 2;
+
+            if (canReach(grid, fireTime, mid)) {
+                answer = mid;
+                low = mid + 1;
+            } else {
+                high = mid - 1;
+            }
+        }
+
+        return answer;
+    }
+
+    // Checks whether we can reach safehouse
+    // after waiting 'wait' minutes.
+    private boolean canReach(
+        int[][] grid,
+        int[][] fireTime,
+        int wait
+    ) {
+
+        // Fire reaches starting cell too early
+        if (wait >= fireTime[0][0]) {
+            return false;
+        }
+
+        Queue<int[]> queue = new LinkedList<>();
+
+        boolean[][] visited = new boolean[m][n];
+
+        queue.offer(new int[]{0, 0, wait});
+        visited[0][0] = true;
+
+        while (!queue.isEmpty()) {
+
+            int[] curr = queue.poll();
+
+            int r = curr[0];
+            int c = curr[1];
+            int t = curr[2];
+
+            if (r == m - 1 && c == n - 1) {
+                return true;
+            }
+
+            for (int[] d : dirs) {
+
+                int nr = r + d[0];
+                int nc = c + d[1];
+
+                if (nr < 0 || nc < 0 ||
+                    nr >= m || nc >= n) {
+                    continue;
+                }
+
+                if (grid[nr][nc] == 2 ||
+                    visited[nr][nc]) {
+                    continue;
+                }
+
+                int nextTime = t + 1;
+
+                boolean isDestination =
+                    nr == m - 1 && nc == n - 1;
+
+                if (isDestination) {
+
+                    // Reaching safehouse at the same
+                    // time as fire is allowed.
+                    if (nextTime > fireTime[nr][nc]) {
+                        continue;
+                    }
+
+                } else {
+
+                    // Other cells must be reached
+                    // strictly before fire.
+                    if (nextTime >= fireTime[nr][nc]) {
+                        continue;
+                    }
+                }
+
+                visited[nr][nc] = true;
+
+                queue.offer(new int[]{
+                    nr, nc, nextTime
+                });
+            }
+        }
+
+        return false;
+    }
+}
