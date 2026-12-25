@@ -1,0 +1,72 @@
+
+import java.util.*;
+
+class Solution {
+    public boolean isRectangleCover(int[][] rectangles) {
+
+        long totalArea = 0;
+
+        int minX = Integer.MAX_VALUE;
+        int minY = Integer.MAX_VALUE;
+        int maxX = Integer.MIN_VALUE;
+        int maxY = Integer.MIN_VALUE;
+
+        Set<String> corners = new HashSet<>();
+
+        for (int[] r : rectangles) {
+
+            int x1 = r[0];
+            int y1 = r[1];
+            int x2 = r[2];
+            int y2 = r[3];
+
+            // Find the boundaries of the large rectangle
+            minX = Math.min(minX, x1);
+            minY = Math.min(minY, y1);
+            maxX = Math.max(maxX, x2);
+            maxY = Math.max(maxY, y2);
+
+            // Calculate the area of the current rectangle
+            totalArea += (long) (x2 - x1) * (y2 - y1);
+
+            // Process all four corners
+            String[] points = {
+                x1 + "," + y1,
+                x1 + "," + y2,
+                x2 + "," + y1,
+                x2 + "," + y2
+            };
+
+            // Toggle corners in the HashSet
+            for (String point : points) {
+                if (!corners.add(point)) {
+                    corners.remove(point);
+                }
+            }
+        }
+
+        // Calculate the area of the bounding rectangle
+        long expectedArea =
+            (long) (maxX - minX) * (maxY - minY);
+
+        // Condition 1: Areas must match
+        if (totalArea != expectedArea) {
+            return false;
+        }
+
+        // Condition 2: Exactly four outer corners must remain
+        if (corners.size() != 4) {
+            return false;
+        }
+
+        // Check the four expected outer corners
+        Set<String> expectedCorners = new HashSet<>();
+
+        expectedCorners.add(minX + "," + minY);
+        expectedCorners.add(minX + "," + maxY);
+        expectedCorners.add(maxX + "," + minY);
+        expectedCorners.add(maxX + "," + maxY);
+
+        return corners.equals(expectedCorners);
+    }
+}
