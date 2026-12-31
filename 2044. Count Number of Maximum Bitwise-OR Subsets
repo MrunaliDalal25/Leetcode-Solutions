@@ -1,0 +1,43 @@
+
+class Solution {
+
+    public int countMaxOrSubsets(int[] nums) {
+
+        // Step 1: Calculate maximum possible OR
+        int maxOR = 0;
+
+        for (int num : nums) {
+            maxOR |= num;
+        }
+
+        // Step 2: Count subsets having maximum OR
+        return backtrack(nums, 0, 0, maxOR);
+    }
+
+    private int backtrack(int[] nums, int index,
+                          int currentOR, int maxOR) {
+
+        // Base case
+        if (index == nums.length) {
+            return currentOR == maxOR ? 1 : 0;
+        }
+
+        // Choice 1: Include current element
+        int include = backtrack(
+            nums,
+            index + 1,
+            currentOR | nums[index],
+            maxOR
+        );
+
+        // Choice 2: Exclude current element
+        int exclude = backtrack(
+            nums,
+            index + 1,
+            currentOR,
+            maxOR
+        );
+
+        return include + exclude;
+    }
+}
